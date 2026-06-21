@@ -1,0 +1,64 @@
+{
+  "models": [
+    {
+      "title": "Gemini 2.5 Flash (Gratis)",
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "apiKey": "your_gemini_api_key_here"
+    },
+    {
+      "title": "Gemini 1.5 Pro (Gratis)",
+      "model": "gemini-1.5-pro",
+      "provider": "gemini",
+      "apiKey": "your_gemini_api_key_here"
+    },
+    {
+      "title": "DeepSeek V4 Pro (Reasoning)",
+      "model": "deepseek/deepseek-v4-pro",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    },
+    {
+      "title": "DeepSeek V4 Base",
+      "model": "deepseek/deepseek-v4-flash",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 32000
+    },
+    {
+      "title": "Nemotron 3 Ultra",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    },
+    {
+      "title": "MiniMax M3",
+      "model": "MiniMaxAI/MiniMax-M3",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    },
+    {
+      "title": "Qwen 3.7 Max",
+      "model": "Qwen/Qwen3.7-Max",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    },
+    {
+      "title": "MiMo V2.5",
+      "model": "xiaomi/mimo-v2.5",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/provider/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    }
+  ]
+}

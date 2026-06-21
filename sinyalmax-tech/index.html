@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AeroLink adalah Penguat & Penambah Sinyal WiFi (WiFi Extender) terkecil & terkuat. Kecepatan up to 300Mbps, jangkauan 50 meter, tembus dinding. Gratis ongkir se-Jawa!" />
+  <title>AeroLink - Tech - Penambah & Penguat Sinyal WiFi Up to 300Mbps</title>
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:type" content="product" />
+  <meta property="og:title" content="AeroLink - Penguat Sinyal WiFi Up to 300Mbps" />
+  <meta property="og:description" content="WiFi Extender terkecil & terkuat. Stabil up to 300Mbps, jangkauan 50m, tembus dinding. Gratis ongkir!" />
+  <meta property="og:image" content="https://aerolink-wifi.sultanmobil.my.id/aerolink-product.webp" />
+  <meta property="og:url" content="https://aerolink-wifi.sultanmobil.my.id/" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Preload hero image (LCP element) — WebP for fast load -->
+  <link rel="preload" as="image" href="/aerolink-product.webp" type="image/webp" />
+
+  <!-- DNS prefetch for third-party domains -->
+  <link rel="dns-prefetch" href="https://gtag-proxy.grdstorecssatu.workers.dev" />
+  <link rel="preconnect" href="https://gtag-proxy.grdstorecssatu.workers.dev" crossorigin />
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+
+  <!-- Google tag (lazy-loaded to avoid render-blocking) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    // Delay loading gtag.js until after page is interactive
+    function loadGtag() {
+      var s = document.createElement('script');
+      s.src = 'https://gtag-proxy.grdstorecssatu.workers.dev/g/www.googletagmanager.com/gtag/js?id=AW-17042830900';
+      s.async = true;
+      document.head.appendChild(s);
+      gtag('config', 'AW-17042830900', {
+        'allow_enhanced_conversions': true,
+        'transport_url': 'https://gtag-proxy.grdstorecssatu.workers.dev/g/www.googleadservices.com'
+      });
+    }
+    if (document.readyState === 'complete') { loadGtag(); }
+    else { window.addEventListener('load', function() { setTimeout(loadGtag, 1500); }); }
+  </script>
+</body>
+
+</html>

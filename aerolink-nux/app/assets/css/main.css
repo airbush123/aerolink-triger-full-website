@@ -1,0 +1,315 @@
+/* ============================================================
+   ABD – Aid Tech Hearing Aid Landing Page
+   Design System — Health / Medical Theme
+   Mobile-first (max-width: 480px)
+   ============================================================ */
+
+/* ── Google Fonts fallback already loaded via nuxt.config ── */
+
+/* ── CSS Variables ── */
+:root {
+  /* Colors */
+  --primary:        #0D9488;
+  --primary-dark:   #0F766E;
+  --primary-light:  #CCFBF1;
+  --primary-50:     #F0FDFA;
+
+  --accent:         #F97316;
+  --accent-dark:    #EA6C0A;
+
+  --danger:         #DC2626;
+  --warning:        #FEF3C7;
+
+  --success:        #16A34A;
+
+  --surface:        #FFFFFF;
+  --surface-2:      #F8FAFC;
+  --bg:             #F0FDFA;
+
+  --text:           #1E293B;
+  --text-muted:     #475569; /* Slate 600 (Darkened from slate 500 to pass WCAG AAA Contrast on white) */
+  --text-light:     #64748B; /* Slate 500 (Gelap 1 tingkat agar lolos contrast) */
+
+  --border:         #E2E8F0;
+  --border-focus:   #0D9488;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg:  0 12px 32px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.06);
+  --shadow-teal:0 4px 18px rgba(13,148,136,.25);
+
+  /* Radii */
+  --radius-sm:  8px;
+  --radius-md:  14px;
+  --radius-lg:  20px;
+  --radius-xl:  28px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Font */
+  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  /* Transitions */
+  --transition: 200ms ease;
+  --transition-slow: 350ms ease;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  /* Mobile-only constraint */
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea, select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+/* ── Skip Navigation (a11y) ── */
+.skip-nav {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  background: var(--primary);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  z-index: 9999;
+  font-weight: 600;
+  transition: top var(--transition);
+}
+.skip-nav:focus {
+  top: var(--space-4);
+}
+
+/* ── Typography ── */
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  line-height: 1.25;
+  color: var(--text);
+}
+
+h1 { font-size: clamp(1.5rem, 6vw, 1.875rem); font-weight: 800; }
+h2 { font-size: clamp(1.25rem, 5vw, 1.5rem);  font-weight: 700; }
+h3 { font-size: clamp(1rem, 4vw, 1.125rem);   font-weight: 700; }
+
+.text-sm   { font-size: 0.875rem; }
+.text-xs   { font-size: 0.75rem; }
+.text-muted { color: var(--text-muted); }
+.text-center { text-align: center; }
+.text-primary { color: var(--primary); }
+.text-accent  { color: var(--accent); }
+.text-danger  { color: var(--danger); }
+.font-bold  { font-weight: 700; }
+.font-semi  { font-weight: 600; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+}
+
+.card--teal {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+}
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.badge--primary {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+.badge--accent {
+  background: #FFF7ED;
+  color: var(--accent-dark);
+}
+.badge--danger {
+  background: #FEF2F2;
+  color: var(--danger);
+}
+.badge--white {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.3);
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+  min-height: 52px; /* WCAG touch target */
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  box-shadow: var(--shadow-teal);
+}
+.btn--primary:hover, .btn--primary:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(13,148,136,.35);
+}
+.btn--primary:active {
+  transform: translateY(0);
+}
+
+.btn--whatsapp {
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  color: #fff;
+  font-size: 1.0625rem;
+  box-shadow: 0 6px 20px rgba(37,211,102,.3);
+  min-height: 60px;
+}
+.btn--whatsapp:hover, .btn--whatsapp:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(37,211,102,.4);
+}
+.btn--whatsapp:active {
+  transform: translateY(0);
+}
+
+.btn--ghost {
+  background: transparent;
+  border: 2px solid var(--border);
+  color: var(--text);
+}
+.btn--ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ── Focus visible global ── */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--space-6) 0;
+}
+
+/* ── Section Wrapper ── */
+.section {
+  padding: var(--space-10) var(--space-4);
+}
+.section--bg {
+  background: var(--surface);
+}
+.section--teal-bg {
+  background: var(--primary-50);
+}
+
+/* ── Checklist Item ── */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.check-item__icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.check-item__icon svg {
+  width: 13px;
+  height: 13px;
+  color: var(--primary);
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}

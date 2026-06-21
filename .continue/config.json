@@ -1,0 +1,20 @@
+{
+  "models": [
+    {
+      "title": "DeepSeek V4 Pro (Reasoning)",
+      "model": "deepseek-v4-pro",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 64000
+    },
+    {
+      "title": "DeepSeek V4 Base",
+      "model": "deepseek-v4",
+      "provider": "openai",
+      "apiBase": "https://api.commandcode.ai/v1",
+      "apiKey": "your_commandcode_api_key_here",
+      "contextLength": 32000
+    }
+  ]
+}

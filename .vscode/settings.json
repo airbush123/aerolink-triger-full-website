@@ -1,0 +1,11 @@
+{
+  "cline.apiProvider": "openai-compatible",
+  "cline.openAiBaseUrl": "https://api.commandcode.ai/v1",
+  "cline.openAiApiKey": "user_658fPtw7Ejab8ZKKF6Q2cHq5e2FBEhGZVntCWcoMxdVAb4HZcpD7YEKttjqoK4ws2b4EupJVSZXYodUkhSL5uxRg",
+  "cline.openAiModelId": "deepseek-v4-pro",
+  
+  "roo-cline.apiProvider": "openai-compatible",
+  "roo-cline.openAiBaseUrl": "https://api.commandcode.ai/v1",
+  "roo-cline.openAiApiKey": "user_658fPtw7Ejab8ZKKF6Q2cHq5e2FBEhGZVntCWcoMxdVAb4HZcpD7YEKttjqoK4ws2b4EupJVSZXYodUkhSL5uxRg",
+  "roo-cline.openAiModelId": "deepseek-v4-pro"
+}

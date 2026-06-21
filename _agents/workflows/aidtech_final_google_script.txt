@@ -1,0 +1,372 @@
+# 🚀 Google Apps Script - FINAL AIDTECH (READY TO DEPLOY)
+
+Tinggal **copy dan paste** script di bawah ini ke Google Apps Script bro. Semuanya sudah saya sesuaikan dengan setting Google Ads (Value 249K/100K) dan Nama Konversi (`Purchase - ABD` & `ABD - COD (Lead)`).
+
+---
+
+==============================================================
+[ 1. FILE: Config.gs ]
+==============================================================
+
+// ==========================================
+// CONFIG.GS - AIDTECH MASTER 
+// ==========================================
+
+var CONFIG = {
+  // Nama Sheet utama (Pastikan tab di spreadsheet sama namanya)
+  Sheets: {
+    ABANDONED:      "Abandoned",
+    PESANAN_COD:    "Pesanan_COD",
+    PESANAN_SUKSES: "Pesanan_Sukses",
+    // 3 Tab khusus untuk upload ke Google Ads (LIMITASI GADS)
+    UPLOAD_GCLID:    "Upload_GCLID",      // Untuk Click Conversions
+    UPLOAD_PHONE:    "Upload_Phone",      // Untuk Enhanced Conversions Lead
+    UPLOAD_RETRACT:  "Upload_Retraction"  // Untuk Adjustments RTS
+  },
+  
+  // Konversi Ads COD vs Transfer (Bidding Hack - disamakan dgn form Nuxt)
+  Values: {
+    COD: 100000,
+    TRANSFER: 249000
+  },
+  
+  // Data Produk Master
+  Product: {
+    DEFAULT_NAME: "AidTech Hearing Aid"
+  },
+  
+  // Email CS Utama 
+  EmailCS: "grdstorecssatu@gmail.com" 
+};
+
+// ==========================================
+// UTILITY: Algoritma Hash No HP (Standard SHA-256 Ads)
+// ==========================================
+function computeSha256Hash(input) {
+  var rawHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, input);
+  var txtHash = '';
+  for (var i = 0; i < rawHash.length; i++) {
+    var hashVal = rawHash[i];
+    if (hashVal < 0) hashVal += 256; 
+    if (hashVal.toString(16).length == 1) txtHash += '0';
+    txtHash += hashVal.toString(16);
+  }
+  return txtHash;
+}
+
+
+==============================================================
+[ 2. FILE: WebApp.gs ]
+==============================================================
+// ==========================================
+// WEBAPP.GS - RECEIVER DARI NUXT WEB
+// ==========================================
+
+function doPost(e) {
+  // Parsing JSON Payload
+  if (!e || (!e.parameter && !e.postData)) return ContentService.createTextOutput("Webhook AidTech Aktif 🚀");
+
+  var params = {};
+  if (e.parameter && e.parameter.payload) {
+    params = typeof e.parameter.payload === 'string' ? JSON.parse(e.parameter.payload) : e.parameter.payload;
+  } else if (e.postData && e.postData.contents) {
+    params = typeof e.postData.contents === 'string' ? JSON.parse(e.postData.contents) : e.postData.contents;
+  }
+
+  var sh = SpreadsheetApp.getActiveSpreadsheet();
+  var timestamp = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+  
+  // MEMBACA PAYLOAD DARI FRONTEND NUXT AidTech (SUDAH DISAMAKAN)
+  var isAbandoned = params.isAbandoned === true;
+  var isCOD = params.pembayaran === 'COD';
+  
+  var nama = params.nama || "";
+  var wa = params.wa || "";
+  var prov = params.provinsi || "";
+  var alamat = params.alamat || "";
+  var varian = params.varian || CONFIG.Product.DEFAULT_NAME;
+  var total = params.total || ""; // Value dari form Nuxt (100000 / 249000)
+  var fbclid = params.fbclid || "";
+  var gclid = params.gclid || "";
+  var trxData = params.transaction_id || "";
+  var deviceData = params.device || "Unknown";
+  
+  // ========================================
+  // ROUTING KE 3 TAB UTAMA
+  // ========================================
+
+  if (isAbandoned) {
+    var sheet = sh.getSheetByName(CONFIG.Sheets.ABANDONED);
+    if(sheet) {
+      var textWa = "Halo Kak " + nama + ", saya lihat tadi mau pesan " + varian + " ya? Mau dibantu proses orderannya kak supaya bisa langsung dikirim hari ini?";
+      var linkWA = "https://wa.me/" + wa.toString().replace(/^0/, "62") + "?text=" + encodeURIComponent(textWa);
+      var formulaWA = '=HYPERLINK("' + linkWA + '"; "📲 Follow Up WA")';
+
+      sheet.appendRow([
+        timestamp, // A: Waktu
+        nama, // B: Nama
+        "'" + wa, // C: WhatsApp (Apostrof agar nggak berantakan)
+        varian, // D: Nama Produk
+        prov, // E: Provinsi
+        alamat, // F: Alamat
+        params.pembayaran || "Belum Bayar", // G: Pembayaran
+        total, // H: Total Harga (Bidding Hack Value)
+        gclid, // I: GClid
+        formulaWA, // J: Follow Up WA
+        "Proses", // K: Status
+        deviceData, // L: Device
+        "Belum", // M: Kirim Email CS
+        trxData // N: Transaction ID
+      ]);
+    }
+    return ContentService.createTextOutput("Abandoned Recorded");
+  } 
+  
+  else if (isCOD) {
+    var sheet = sh.getSheetByName(CONFIG.Sheets.PESANAN_COD);
+    if(sheet) {
+      sheet.appendRow([
+        timestamp, // A
+        nama, // B
+        "'" + wa, // C
+        varian, // D
+        prov, // E
+        alamat, // F
+        "COD", // G
+        total, // H
+        gclid, // I
+        trxData, // J
+        "Proses", // K
+        deviceData // L
+      ]);
+      
+      try {
+        MailApp.sendEmail({
+          to: CONFIG.EmailCS, 
+          subject: "🚚 ORDER COD: " + nama.toUpperCase(),
+          htmlBody: generateEmailTemplate(nama, wa, prov, alamat, varian, total, true, deviceData, trxData)
+        });
+      } catch(err) {
+        sheet.getRange(sheet.getLastRow(), 13).setValue("Error Email: " + err.toString());
+      }
+    }
+    return ContentService.createTextOutput("COD Recorded");
+  } 
+  
+  else {
+    var sheet = sh.getSheetByName(CONFIG.Sheets.PESANAN_SUKSES);
+    if(sheet) {
+      sheet.appendRow([
+        timestamp,
+        nama,
+        "'" + wa,
+        varian,
+        prov,
+        alamat,
+        "Transfer",
+        total,
+        gclid,
+        trxData,
+        "Proses",
+        deviceData
+      ]);
+      
+      try {
+        MailApp.sendEmail({
+          to: CONFIG.EmailCS, 
+          subject: "💸 ORDER TRANSFER: " + nama.toUpperCase(),
+          htmlBody: generateEmailTemplate(nama, wa, prov, alamat, varian, total, false, deviceData, trxData)
+        });
+      } catch(err) {
+        sheet.getRange(sheet.getLastRow(), 13).setValue("Error Email: " + err.toString());
+      }
+    }
+    return ContentService.createTextOutput("Transfer Recorded");
+  }
+}
+
+function generateEmailTemplate(nama, wa, prov, alamat, varian, total, isCOD, device, trxId) {
+  var payDtl = isCOD ? "COD 🚚" : "Transfer 💸";
+  var waClean = wa.toString().replace(/^0/, "62");
+  var waLink = "https://wa.me/" + waClean + "?text=Halo%20Kak%20" + encodeURIComponent(nama) + ",%20pesanan%20" + encodeURIComponent(varian) + "%20nya%20tadi%20sudah%20masuk%20di%20sistem.%20Mohon%20dibantu%20konfirmasi%20alamatnya%20ya%20kak?";
+  var devIcon = device.indexOf("iPhone") > -1 ? "🍏" : (device.indexOf("Android") > -1 ? "📱" : "💻");
+  var hargaFormat = total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  return "<div style='font-family: \"Segoe UI\", Helvetica, Arial, sans-serif; max-width: 550px; margin: 10px; border: 1px solid #eaeaea; border-radius: 8px; padding: 30px; background-color: #ffffff;'>" +
+    "<table style='width: 100%; border-collapse: collapse; font-size: 14px; color: #444;'>" +
+      "<tr><td style='padding: 12px 0; width: 130px; font-weight: bold; color: #222;'>Produk:</td><td style='padding: 12px 0;'>" + varian + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Nama:</td><td style='padding: 12px 0;'>" + nama + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>WhatsApp:</td><td style='padding: 12px 0; color: #dc2626; font-weight: bold;'>" + wa + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Harga:</td><td style='padding: 12px 0;'>Rp " + hargaFormat + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Pembayaran:</td><td style='padding: 12px 0; font-weight: bold; color: #111;'>" + payDtl + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222; vertical-align: top;'>Alamat:</td><td style='padding: 12px 0; line-height: 1.5;'>" + alamat + "<br>" + prov + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Device:</td><td style='padding: 12px 0;'>" + device + " " + devIcon + "</td></tr>" +
+      "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Transaction ID:</td><td style='padding: 12px 0; color: #666; font-family: monospace;'>" + trxId + "</td></tr>" +
+    "</table>" +
+    "<div style='margin-top: 30px;'>" +
+      "<a href='" + waLink + "' style='background-color: #2e7d32; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 4px; font-weight: bold; display: inline-block; font-size: 13px;'>👉 HUBUNGI CUSTOMER</a>" +
+    "</div>" +
+  "</div>";
+}
+
+
+==============================================================
+[ 3. FILE: SheetTrigger.gs ]
+==============================================================
+// ==========================================
+// SHEETTRIGGER.GS - GOOGLE ADS OFFLINE EXPORT
+// ==========================================
+
+function triggerSakelar(e) {
+  if (!e || !e.range) return;
+  
+  var sheet = e.source.getActiveSheet();
+  var sheetName = sheet.getName();
+  var row = e.range.getRow();
+  var col = e.range.getColumn();
+  var statusValue = e.value;
+  
+  // Abaikan baris ke-1 (Header)
+  if (row <= 1) return;
+
+  var targetGclidSheet = e.source.getSheetByName(CONFIG.Sheets.UPLOAD_GCLID);
+  var targetPhoneSheet = e.source.getSheetByName(CONFIG.Sheets.UPLOAD_PHONE);
+  
+  // =============================================================
+  // FITUR A: UPLOAD OFFLINE (Bypass Konversi via Follow Up CS)
+  // Berdasarkan Settingan Google Ads AidTech (Purchase - ABD & ABD - COD (Lead))
+  // =============================================================
+  var isOfflineTriggered = false;
+  var conversionName = "";
+  var convValue = 0;
+  
+  // Cek Status (Kolom K=11)
+  if (sheetName === CONFIG.Sheets.PESANAN_COD && col === 11 && statusValue === "Delivered") {
+    isOfflineTriggered = true; 
+    convValue = CONFIG.Values.COD; 
+    conversionName = "ABD - COD (Lead)";
+  } 
+  else if (sheetName === CONFIG.Sheets.PESANAN_SUKSES && col === 11 && statusValue === "Sukses") {
+    isOfflineTriggered = true; 
+    convValue = CONFIG.Values.TRANSFER; 
+    conversionName = "Purchase - ABD";
+  } 
+  else if (sheetName === CONFIG.Sheets.ABANDONED && col === 11 && statusValue === "Sukses Beli") {
+    // Diasumsikan ini deal Transfer setelah di-follow up CS
+    isOfflineTriggered = true; 
+    convValue = CONFIG.Values.TRANSFER; 
+    conversionName = "Purchase - ABD";
+  }
+
+  // Jika kondisi Offline terpenuhi
+  if (isOfflineTriggered) {
+    var waktu = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+    
+    // Ambil identifier
+    var trxCol = (sheetName === CONFIG.Sheets.ABANDONED) ? 14 : 10;
+    var gclidCol = 9; // GCLID selalu di kolom I (9)
+    var trxId = sheet.getRange(row, trxCol).getValue();
+    var gclid = sheet.getRange(row, gclidCol).getValue().toString().trim();
+    
+    // Logika Pemisahan 2 Tab Upload
+    if (gclid !== "") {
+       // Punya GCLID -> Masuk ke Tab UPLOAD_GCLID (Click Conversions)
+       if (targetGclidSheet) {
+          // Headers: Google Click ID | Conversion Name | Conversion Time | Value | Currency | Order ID
+          targetGclidSheet.appendRow([
+            gclid, conversionName, waktu, convValue, "IDR", trxId
+          ]);
+       }
+    } else {
+       // Gak Punya GCLID -> Hash HP, masuk ke Tab UPLOAD_PHONE (Enhanced Conv Leads)
+       var noHP = sheet.getRange(row, 3).getValue().toString(); 
+       noHP = noHP.replace(/\D/g, ''); 
+       if (noHP.startsWith('0')) noHP = '62' + noHP.substring(1);
+       if (noHP.startsWith('8')) noHP = '62' + noHP; 
+       if (!noHP.startsWith('+')) noHP = '+' + noHP;
+       var hashedPhone = computeSha256Hash(noHP);
+
+       if (targetPhoneSheet) {
+          // Headers: Hashed Phone Number | Conversion Name | Conversion Time | Value | Currency | Order ID
+          targetPhoneSheet.appendRow([
+            hashedPhone, conversionName, waktu, convValue, "IDR", trxId
+          ]);
+       }
+    }
+    
+    // Warnai Hijau Menandakan Sukses Terkumpul di Tab Upload
+    sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground('#e0ecd8');
+  }
+
+  // =============================================================
+  // FITUR A-2: UPLOAD OFFLINE - RTS & TIDAK BELI (Retraction)
+  // =============================================================
+  var targetRTS = e.source.getSheetByName(CONFIG.Sheets.UPLOAD_RETRACT);
+  if ((sheetName === CONFIG.Sheets.PESANAN_COD || sheetName === CONFIG.Sheets.PESANAN_SUKSES) && col === 11 && (statusValue === "RTS" || statusValue === "Tidak Beli")) {
+    var waktuRts = Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd HH:mm:ss");
+    var trxIdRts = sheet.getRange(row, 10).getValue(); 
+    
+    var rtsConvName = (sheetName === CONFIG.Sheets.PESANAN_COD) ? "ABD - COD (Lead)" : "Purchase - ABD";
+    
+    if(targetRTS) {
+      targetRTS.appendRow([
+        trxIdRts,                    // A: Order ID
+        rtsConvName,                 // B: Conversion Name
+        waktuRts,                    // C: Adjustment Time
+        "RETRACT"                    // D: Adjustment Type
+      ]);
+    }
+    
+    // Warnai Merah Pudar
+    sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground('#f8d7da');
+  }
+
+  // =============================================================
+  // FITUR B: EMAIL ALARM ABANDONED CS
+  // Memicu saat Kolom M (13) di tab Abandoned diubah = "Kirim"
+  // =============================================================
+  if (sheetName === CONFIG.Sheets.ABANDONED && col === 13 && statusValue === "Kirim") {
+    var namaCS = sheet.getRange(row, 2).getValue();
+    var waCS = sheet.getRange(row, 3).getValue();
+    var varCS = sheet.getRange(row, 4).getValue(); // Nama Produk di kolom 4
+    
+    var provCS = sheet.getRange(row, 5).getValue();
+    var alamatCS = sheet.getRange(row, 6).getValue();
+    var payCS = sheet.getRange(row, 7).getValue();
+    var totalCS = sheet.getRange(row, 8).getValue();
+    var deviceCS = sheet.getRange(row, 12).getValue();
+    
+    var waRaw = waCS.toString().replace(/'/g, "");
+    var waClean = waRaw.replace(/^0/, "62");
+    
+    var textWa = "Halo Kak " + namaCS + ", saya lihat tadi mau pesan " + varCS + " ya? Mau dibantu proses orderannya kak supaya bisa memprioritaskan alamat pengiriman...";
+    var waLink = "https://wa.me/" + waClean + "?text=" + encodeURIComponent(textWa);
+    
+    var devIcon = deviceCS.toString().indexOf("iPhone") > -1 ? "🍏" : (deviceCS.toString().indexOf("Android") > -1 ? "📱" : "💻");
+    var hargaFormat = totalCS.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    
+    var emailHTML = "<div style='font-family: \"Segoe UI\", Helvetica, Arial, sans-serif; max-width: 550px; margin: 10px; border: 1px solid #eaeaea; border-radius: 8px; padding: 30px; background-color: #ffffff;'>" +
+      "<h3 style='color: #ea580c; margin-top: 0; font-size: 18px;'>🛒 Follow Up Abandoned Cart</h3>" +
+      "<table style='width: 100%; border-collapse: collapse; font-size: 14px; color: #444; margin-top: 20px;'>" +
+        "<tr><td style='padding: 12px 0; width: 130px; font-weight: bold; color: #222;'>Produk:</td><td style='padding: 12px 0;'>" + varCS + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Nama:</td><td style='padding: 12px 0;'>" + namaCS + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>WhatsApp:</td><td style='padding: 12px 0; color: #dc2626; font-weight: bold;'>" + waRaw + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Harga:</td><td style='padding: 12px 0;'>Rp " + hargaFormat + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Pembayaran:</td><td style='padding: 12px 0;'>" + payCS + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222; vertical-align: top;'>Alamat:</td><td style='padding: 12px 0; line-height: 1.5;'>" + alamatCS + "<br>" + provCS + "</td></tr>" +
+        "<tr><td style='padding: 12px 0; font-weight: bold; color: #222;'>Device:</td><td style='padding: 12px 0;'>" + deviceCS + " " + devIcon + "</td></tr>" +
+      "</table>" +
+      "<div style='margin-top: 30px;'>" +
+        "<a href='" + waLink + "' style='background-color: #ea580c; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 4px; font-weight: bold; display: inline-block; font-size: 13px;'>📲 FOLLOW UP SEKARANG</a>" +
+      "</div>" +
+    "</div>";
+                    
+    MailApp.sendEmail({
+      to: CONFIG.EmailCS, 
+      subject: "📧 FOLLOW UP ABANDONED: " + namaCS.toUpperCase(),
+      htmlBody: emailHTML
+    });
+    
+    sheet.getRange(row, 13).setValue("Terkirim ✅");
+  }
+}
